@@ -87,21 +87,29 @@ runs:
         # Matches all three spellings: 0.5.0rc1, 0.5.0-rc.1, 0.5.0-rc1.
         PRE_RE='(a|b|rc)\.?[0-9]+$'
 
+        # Semver build metadata (+build.7) never affects precedence, so it is
+        # dropped before looking for a prerelease segment.
+        is_prerelease() { echo "${1%%+*}" | grep -qE "$PRE_RE"; }
+
         VERSION="$BASE"
         if [ "$KIND" != "none" ] && [ -n "$KIND" ]; then
           # A version typed with its own segment is taken at face value --
           # re-suffixing 0.5.0rc1 would produce nonsense.
-          if echo "$BASE" | grep -qE "$PRE_RE"; then
+          if is_prerelease "$BASE"; then
             echo "::warning::'$BASE' already names a prerelease; using it as given rather than appending '$KIND'."
           else
-            VERSION="$("$GITHUB_ACTION_PATH/next-prerelease.sh" "$BASE" "$KIND" "$FORMAT")"
+            META=""
+            case "$BASE" in
+              *+*) META="+${BASE#*+}" ;;
+            esac
+            VERSION="$("$GITHUB_ACTION_PATH/next-prerelease.sh" "${BASE%%+*}" "$KIND" "$FORMAT")${META}"
             SOURCE="$SOURCE, as $KIND"
           fi
         fi
 
         # Read off the resolved version, not the input, so a hand-typed 0.5.0rc1
         # is treated as the prerelease it is.
-        if echo "$VERSION" | grep -qE "$PRE_RE"; then
+        if is_prerelease "$VERSION"; then
           PRERELEASE=true
         else
           PRERELEASE=false
