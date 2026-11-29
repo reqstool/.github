@@ -16,6 +16,8 @@ def resolve(version, auto="1.2.0", kind="none", fmt="semver"):
         cliff = tmp / "git-cliff"
         cliff.write_text(f"#!/usr/bin/env bash\necho {auto}\n")
         cliff.chmod(0o755)
+        repo = tmp / "repo"
+        subprocess.run(["git", "-c", "init.templateDir=", "init", "-q", str(repo)], check=True)
         output = tmp / "output"
         output.touch()
         env = {
@@ -32,6 +34,7 @@ def resolve(version, auto="1.2.0", kind="none", fmt="semver"):
         proc = subprocess.run(
             ["bash", "-e", "-o", "pipefail", "-c", step["run"]],
             env=env,
+            cwd=repo,
             capture_output=True,
             text=True,
         )
@@ -62,6 +65,20 @@ class PrereleaseClassification(unittest.TestCase):
 
     def test_stable_release_with_build_metadata(self):
         self.assertEqual(self.prerelease("1.2.0+build.7"), "false")
+
+
+class CandidateFromVersionWithBuildMetadata(unittest.TestCase):
+    def test_candidate_suffix_goes_before_the_build_metadata(self):
+        proc, values = resolve("1.2.0+build.7", kind="rc")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(values["version"], "1.2.0-rc.1+build.7")
+        self.assertEqual(values["prerelease"], "true")
+
+    def test_metadata_that_looks_like_a_prerelease_still_gets_a_candidate(self):
+        proc, values = resolve("1.2.0+rc1", kind="rc")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(values["version"], "1.2.0-rc.1+rc1")
+        self.assertEqual(values["prerelease"], "true")
 
 
 if __name__ == "__main__":
