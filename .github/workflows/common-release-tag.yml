@@ -74,6 +74,22 @@ jobs:
           fetch-tags: true
           ref: ${{ inputs.ref || github.ref }}
 
+      # The caller's checks validated github.sha. A merge during them would make
+      # the checkout above newer than that, and the tag would land on a commit
+      # nothing validated. An explicit ref naming another branch is not compared:
+      # the caller's checks do not validate that branch either.
+      - name: Check the branch has not moved since dispatch
+        if: ${{ inputs.ref == '' || format('refs/heads/{0}', inputs.ref) == github.ref }}
+        env:
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ inputs.ref || github.ref_name }}
+        run: |
+          HEAD_SHA="$(git rev-parse HEAD)"
+          if [ "$HEAD_SHA" != "$SHA" ]; then
+            echo "::error::$BRANCH moved from ${SHA:0:7} to ${HEAD_SHA:0:7} since the release was dispatched. Nothing was tagged; run the release again."
+            exit 1
+          fi
+
       # prepare checked this too, but an approval sits between the two and a tag
       # can appear in the meantime -- including from a concurrent release of the
       # same version. Re-checked here so the collision is an error rather than a
