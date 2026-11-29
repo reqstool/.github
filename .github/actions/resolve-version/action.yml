@@ -98,7 +98,11 @@ runs:
           if is_prerelease "$BASE"; then
             echo "::warning::'$BASE' already names a prerelease; using it as given rather than appending '$KIND'."
           else
-            VERSION="$("$GITHUB_ACTION_PATH/next-prerelease.sh" "$BASE" "$KIND" "$FORMAT")"
+            META=""
+            case "$BASE" in
+              *+*) META="+${BASE#*+}" ;;
+            esac
+            VERSION="$("$GITHUB_ACTION_PATH/next-prerelease.sh" "${BASE%%+*}" "$KIND" "$FORMAT")${META}"
             SOURCE="$SOURCE, as $KIND"
           fi
         fi
