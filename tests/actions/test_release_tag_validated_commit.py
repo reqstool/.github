@@ -19,7 +19,7 @@ def names():
     return [s.get("name") for s in steps()]
 
 
-def run_guard(dispatched_sha):
+def run_guard(dispatched_sha, input_ref="", dispatched_ref="refs/heads/main"):
     step = next(s for s in steps() if s.get("name") == STEP)
     with tempfile.TemporaryDirectory() as tmp:
         git = ["git", "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
@@ -30,7 +30,13 @@ def run_guard(dispatched_sha):
         sha = dispatched if dispatched_sha == "first" else subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=tmp, text=True
         ).strip()
-        env = {**os.environ, "SHA": sha, "BRANCH": "main"}
+        env = {
+            **os.environ,
+            "SHA": sha,
+            "BRANCH": input_ref or dispatched_ref,
+            "INPUT_REF": input_ref,
+            "DISPATCHED_REF": dispatched_ref,
+        }
         return subprocess.run(
             ["bash", "-e", "-o", "pipefail", "-c", step["run"]], cwd=tmp, env=env, capture_output=True, text=True
         )
@@ -54,10 +60,23 @@ class TagsTheValidatedCommit(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("moved", proc.stdout)
 
-    def test_guard_only_compares_the_dispatched_branch(self):
+    def test_the_branch_comparison_is_not_a_github_expression(self):
         step = next(s for s in steps() if s.get("name") == STEP)
-        self.assertIn("inputs.ref == ''", step["if"])
-        self.assertIn("github.ref", step["if"])
+        self.assertNotIn("if", step)
+
+    def test_a_short_ref_naming_the_dispatched_branch_is_compared(self):
+        self.assertNotEqual(run_guard("first", input_ref="main").returncode, 0)
+
+    def test_a_fully_qualified_ref_naming_the_dispatched_branch_is_compared(self):
+        self.assertNotEqual(run_guard("first", input_ref="refs/heads/main").returncode, 0)
+
+    def test_an_explicit_ref_naming_another_branch_is_not_compared(self):
+        proc = run_guard("first", input_ref="release/1.x")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_branch_names_differing_only_in_case_are_different_branches(self):
+        proc = run_guard("first", input_ref="release/rc", dispatched_ref="refs/heads/release/RC")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
 
 if __name__ == "__main__":
