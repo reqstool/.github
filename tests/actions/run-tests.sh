@@ -129,6 +129,10 @@ expect_output "0.5.0-b2"   "maven beta ignores -build2" -- "$NP" 0.5.0 b maven
 # A different base is unaffected by the tags above.
 expect_output "0.6.0rc1"   "a fresh base starts at 1"   -- "$NP" 0.6.0 rc pep440
 
+# Build metadata never affects precedence, so rc.2+build.7 counts as rc.2.
+for t in 0.7.0-rc.1 0.7.0-rc.2+build.7; do git tag "$t"; done
+expect_output "0.7.0-rc.3" "semver counts tags with build metadata" -- "$NP" 0.7.0 rc semver
+
 # Hand-made tags with leading zeros are decimal: rc010 is 10 (not octal 8), rc09 is 9.
 git tag 0.7.0rc09
 expect_output "0.7.0rc10"  "rc09 is counted"            -- "$NP" 0.7.0 rc pep440

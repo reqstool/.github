@@ -37,6 +37,7 @@ esac
 highest=0
 while IFS= read -r tag; do
   n="${tag#"$PREFIX"}"
+  n="${n%%+*}"
   # Numeric compare, so rc9 -> rc10 rather than rc9 -> rc2. The guard also drops
   # anything the glob dragged in that isn't a plain number (0.5.0rc1.post1, and
   # for maven the `b` prefix shared with a `-build2` qualifier).
