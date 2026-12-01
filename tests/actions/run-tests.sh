@@ -130,10 +130,10 @@ expect_output "0.5.0-b2"   "maven beta ignores -build2" -- "$NP" 0.5.0 b maven
 expect_output "0.6.0rc1"   "a fresh base starts at 1"   -- "$NP" 0.6.0 rc pep440
 
 # Hand-made tags with leading zeros are decimal: rc010 is 10 (not octal 8), rc09 is 9.
+git tag 0.7.0rc09
+expect_output "0.7.0rc10"  "rc09 is counted"            -- "$NP" 0.7.0 rc pep440
 git tag 0.7.0rc010
 expect_output "0.7.0rc11"  "leading zero is not octal"  -- "$NP" 0.7.0 rc pep440
-git tag 0.7.0rc09
-expect_output "0.7.0rc11"  "rc09 is counted"            -- "$NP" 0.7.0 rc pep440
 
 expect 1 "an unknown kind is rejected"                  -- "$NP" 0.5.0 x pep440
 expect 1 "an unknown format is rejected"                -- "$NP" 0.5.0 rc npm
