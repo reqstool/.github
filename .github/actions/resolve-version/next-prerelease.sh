@@ -42,6 +42,7 @@ while IFS= read -r tag; do
   # anything the glob dragged in that isn't a plain number (0.5.0rc1.post1, and
   # for maven the `b` prefix shared with a `-build2` qualifier).
   [[ "$n" =~ ^[0-9]+$ ]] || continue
+  n=$((10#$n))
   ((n > highest)) && highest="$n"
 done < <(git tag --list "${PREFIX}*")
 
