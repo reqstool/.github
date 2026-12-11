@@ -13,7 +13,7 @@ on:
         required: false
         type: string
         # renovate: datasource=python-version depName=python
-        default: "3.15.2"
+        default: "3.15.3"
       python-versions:
         description: >
           JSON array of Python minors the test suite runs on, on Linux. The single
