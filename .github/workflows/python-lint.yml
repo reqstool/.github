@@ -19,7 +19,7 @@ on:
         required: false
         type: string
         # renovate: datasource=pypi depName=poetry
-        default: "2.5.2"
+        default: "2.5.3"
 
 permissions:
   contents: read
