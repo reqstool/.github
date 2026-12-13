@@ -26,7 +26,7 @@ jobs:
           CONFIG_PATH: ${{ inputs.config-path }}
         run: |
           # renovate: datasource=docker depName=renovate/renovate
-          VERSION="45.27.0"
+          VERSION="45.28.0"
           docker run --rm \
             -v "$GITHUB_WORKSPACE:/repo" \
             "renovate/renovate:$VERSION" \
