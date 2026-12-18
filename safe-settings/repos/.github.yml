@@ -1,3 +1,6 @@
+repository:
+  description: "reqstool org: shared workflows, templates and community health files."
+
 # Per-repo override for .github -- this repo, which holds the config below.
 #
 # The FULL required-context list lives here, not split with suborgs/all.yml.

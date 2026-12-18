@@ -1,3 +1,6 @@
+repository:
+  description: "reqstool Python decorators: annotate code with requirements and SVCs for traceability."
+
 # Per-repo override for reqstool-python-decorators.
 #
 # The FULL required-context list lives here, not split with suborgs/all.yml.

@@ -1,3 +1,6 @@
+repository:
+  description: "reqstool Poetry plugin: adds annotations and requirement and test result locations to the sdist for traceability."
+
 # Per-repo override for reqstool-python-poetry-plugin.
 #
 # The FULL required-context list lives here, not split with suborgs/all.yml.
