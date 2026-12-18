@@ -1,0 +1,11 @@
+name: Require a safe trigger
+description: Fail unless the calling workflow was triggered by pull_request, push, workflow_dispatch, schedule or merge_group.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        EVENT: ${{ github.event_name }}
+      run: |
+        "$GITHUB_ACTION_PATH/require-pull-request-trigger.sh" "$EVENT"

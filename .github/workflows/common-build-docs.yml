@@ -1,15 +1,19 @@
 name: Build Docs
 
+# Call from pull_request only, never pull_request_target or workflow_run. With
+# those triggers the checked-out ref runs with write access and secrets. The
+# first step enforces it.
+
 on:
   workflow_call:
     inputs:
       log-failure-level:
-        description: "Antora log failure level (fatal, error, warn)"
+        description: "Antora log failure level (fatal, error, warn). With site-check, fatal is raised to error."
         required: false
         type: string
         default: "fatal"
       antora-playbook:
-        description: "Path to the Antora playbook file."
+        description: "Path to the Antora playbook file. Ignored when site-check is true."
         required: false
         type: string
         default: "docs/antora-playbook.yml"
@@ -18,6 +22,26 @@ on:
         required: false
         type: string
         default: "24"
+      site-check:
+        description: "Build this repository's docs inside the full reqstool site, so links to other components are checked."
+        required: false
+        type: boolean
+        default: false
+      site-repository:
+        description: "Repository holding the site, used when site-check is true."
+        required: false
+        type: string
+        default: "reqstool/reqstool.github.io"
+      site-ref:
+        description: "Ref of the site to build against, used when site-check is true. Empty is the default branch."
+        required: false
+        type: string
+        default: ""
+      site-playbook:
+        description: "Playbook path inside the site repository, used when site-check is true."
+        required: false
+        type: string
+        default: "docs/antora-playbook.yml"
 
 permissions:
   contents: read
@@ -26,6 +50,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: $/.github/actions/require-pull-request-trigger
+
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
@@ -36,6 +62,32 @@ jobs:
           node-version: ${{ inputs.node-version }}
 
       - uses: $/.github/actions/build-antora-site
+        if: ${{ !inputs.site-check }}
         with:
           playbook: ${{ inputs.antora-playbook }}
           log-failure-level: ${{ inputs.log-failure-level }}
+
+      - name: Check out the site
+        if: ${{ inputs.site-check }}
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ inputs.site-repository }}
+          ref: ${{ inputs.site-ref }}
+          path: reqstool-site
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Point the site at this change
+        if: ${{ inputs.site-check }}
+        uses: $/.github/actions/point-playbook-at-checkout
+        with:
+          playbook: reqstool-site/${{ inputs.site-playbook }}
+          source-url: https://github.com/${{ github.repository }}
+          checkout-path: ${{ github.workspace }}
+
+      - uses: $/.github/actions/build-antora-site
+        if: ${{ inputs.site-check }}
+        with:
+          working-directory: reqstool-site
+          playbook: ${{ inputs.site-playbook }}
+          log-failure-level: ${{ inputs.log-failure-level == 'fatal' && 'error' || inputs.log-failure-level }}

@@ -1,0 +1,11 @@
+name: Test — common-test-docs-site
+
+on:
+  workflow_call:
+
+# Tests for .github/workflows/common-test-docs-site.yml
+# Validated by actionlint only in ci.yml (no act execution — needs the site repository and a browser).
+
+jobs:
+  test:
+    uses: ./.github/workflows/common-test-docs-site.yml

@@ -84,6 +84,30 @@ expect 1 "maven rejects gibberish"                      -- "$CV" "not a version"
 expect 1 "unknown format is rejected"                   -- "$CV" 1.2.3 npm
 
 # --------------------------------------------------------------------------
+# require-pull-request-trigger.sh
+# --------------------------------------------------------------------------
+RT="$ACTIONS/require-pull-request-trigger/require-pull-request-trigger.sh"
+
+expect 0 "pull_request is allowed"                      -- "$RT" pull_request
+expect 0 "push is allowed"                              -- "$RT" push
+expect 0 "workflow_dispatch is allowed"                 -- "$RT" workflow_dispatch
+expect 0 "schedule is allowed"                          -- "$RT" schedule
+expect 0 "merge_group is allowed"                       -- "$RT" merge_group
+expect 1 "pull_request_target is rejected"              -- "$RT" pull_request_target
+expect 1 "workflow_run is rejected"                     -- "$RT" workflow_run
+expect 1 "issue_comment is rejected"                    -- "$RT" issue_comment
+expect 1 "an empty event is rejected"                   -- "$RT" ""
+
+rt_message="$("$RT" pull_request_target 2>&1)"
+if [ "$rt_message" = "::error::Called from 'pull_request_target'. Use pull_request, never pull_request_target or workflow_run." ]; then
+  pass=$((pass + 1))
+else
+  fail=$((fail + 1))
+  echo "FAIL: the rejection names the event and the fix"
+  echo "      got: $rt_message"
+fi
+
+# --------------------------------------------------------------------------
 # check-release-branch.sh
 # --------------------------------------------------------------------------
 CB="$ACTIONS/check-release-branch/check-release-branch.sh"
