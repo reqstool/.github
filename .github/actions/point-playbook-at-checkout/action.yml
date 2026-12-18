@@ -1,0 +1,24 @@
+name: Point playbook at checkout
+description: Rewrite the Antora playbook source for a repository to read a local checkout, so a site build includes an unmerged change.
+
+inputs:
+  playbook:
+    description: "Path to the Antora playbook to rewrite in place."
+    required: true
+  source-url:
+    description: "The content source url to replace. Must appear in the playbook exactly once."
+    required: true
+  checkout-path:
+    description: "Absolute path of the local checkout the source should read."
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PLAYBOOK: ${{ inputs.playbook }}
+        SOURCE_URL: ${{ inputs.source-url }}
+        CHECKOUT_PATH: ${{ inputs.checkout-path }}
+      run: |
+        "$GITHUB_ACTION_PATH/point-playbook-at-checkout.sh" "$PLAYBOOK" "$SOURCE_URL" "$CHECKOUT_PATH"

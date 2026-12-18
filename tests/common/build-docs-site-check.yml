@@ -1,0 +1,13 @@
+name: Test — common-build-docs (site-check)
+
+on:
+  workflow_call:
+
+# Tests for .github/workflows/common-build-docs.yml with site-check enabled.
+# Validated by actionlint only in ci.yml (no act execution — needs the site repository).
+
+jobs:
+  build:
+    uses: ./.github/workflows/common-build-docs.yml
+    with:
+      site-check: true

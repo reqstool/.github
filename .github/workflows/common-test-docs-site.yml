@@ -1,0 +1,83 @@
+name: Test Docs Site
+
+on:
+  workflow_call:
+    inputs:
+      site-repository:
+        description: "Repository holding the site."
+        required: false
+        type: string
+        default: "reqstool/reqstool.github.io"
+      site-ref:
+        description: "Ref of the site to build and test. Empty is the default branch."
+        required: false
+        type: string
+        default: ""
+      antora-playbook:
+        description: "Playbook path inside the site repository."
+        required: false
+        type: string
+        default: "docs/antora-playbook.yml"
+      test-script:
+        description: "npm script in the site repository that runs the smoke suite."
+        required: false
+        type: string
+        default: "test:site"
+      screenshots-path:
+        description: "Directory in the site repository the suite writes screenshots to."
+        required: false
+        type: string
+        default: "test-results"
+      node-version:
+        description: "Node.js version to use for Antora and the tests."
+        required: false
+        type: string
+        default: "24"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ inputs.site-repository }}
+          ref: ${{ inputs.site-ref }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Require the smoke suite
+        env:
+          TEST_SCRIPT: ${{ inputs.test-script }}
+        run: |
+          if [ "$(npm pkg get "scripts.$TEST_SCRIPT")" = "{}" ]; then
+            echo "::error::package.json has no '$TEST_SCRIPT' script, so there is no smoke suite to run."
+            exit 1
+          fi
+
+      - uses: $/.github/actions/build-antora-site
+        with:
+          playbook: ${{ inputs.antora-playbook }}
+          log-failure-level: error
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the smoke suite
+        env:
+          TEST_SCRIPT: ${{ inputs.test-script }}
+        run: npm run "$TEST_SCRIPT"
+
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: docs-site-screenshots
+          path: ${{ inputs.screenshots-path }}
+          if-no-files-found: ignore
