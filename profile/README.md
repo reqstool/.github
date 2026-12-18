@@ -1,20 +1,21 @@
 # Reqstool
 
-Tools and extensions for requirements engineering and structured development workflows.
+**Prove every requirement is built and tested.**
 
-## 🚀 About
+Requirements traceability for developers and AI agents, from requirement to code to passing test.
 
-Reqstool provides tools and integrations designed to support:
+Documentation: <https://reqstool.github.io>
 
-- 📋 Requirements management
-- 🔍 Traceability
-- 🧩 Structured documentation workflows
-- 🔌 IDE integrations (e.g. VS Code extensions)
-- ⚙️ Automation and CI tooling
+## About
 
-Our goal is to make requirements-driven development simple, structured, and developer-friendly.
+Reqstool links requirements to the code that implements them, the verification cases that cover them and the test results that prove them. It provides:
 
-## 🤝 Contributing
+- Requirements management and traceability
+- Annotations and plugins for Python, Java and TypeScript
+- IDE integration (VS Code, LSP) and an MCP server for AI agents
+- Status, report and export commands for CI pipelines
+
+## Contributing
 
 We welcome contributions!
 
@@ -24,7 +25,7 @@ We welcome contributions!
 
 Please check individual repositories for contribution guidelines (guidelines are under way).
 
-## 📬 Issues, Contact etc
+## Issues, Contact etc
 
 For issues or feature requests, please use GitHub Issues in the relevant repository.
 
