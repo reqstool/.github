@@ -1,5 +1,5 @@
 repository:
-  description: "Requirements traceability for developers and AI agents, from requirement to code to passing test."
+  description: "reqstool: requirements traceability for developers and AI agents, from requirement to code to passing test."
 
 # Per-repo override for reqstool-client.
 #
