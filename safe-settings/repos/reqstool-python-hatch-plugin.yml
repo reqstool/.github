@@ -1,5 +1,5 @@
 repository:
-  description: "reqstool Hatch plugin: packages requirements, annotations and test results for traceability."
+  description: "reqstool Hatch plugin: adds annotations and requirement and test result locations to the sdist for traceability."
 
 # Per-repo override for reqstool-python-hatch-plugin.
 #
