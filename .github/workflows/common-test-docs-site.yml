@@ -1,7 +1,8 @@
 name: Test Docs Site
 
 # Call from pull_request only, never pull_request_target or workflow_run. With
-# those triggers the checked-out ref runs with write access and secrets.
+# those triggers the checked-out ref runs with write access and secrets. The
+# first step enforces it.
 
 on:
   workflow_call:
@@ -44,6 +45,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
+      - uses: $/.github/actions/require-pull-request-trigger
+
       - uses: actions/checkout@v7.0.1
         with:
           repository: ${{ inputs.site-repository }}
