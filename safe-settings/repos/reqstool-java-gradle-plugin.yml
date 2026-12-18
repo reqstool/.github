@@ -1,3 +1,6 @@
+repository:
+  description: "reqstool Gradle plugin: packages requirements, annotations and test results for traceability."
+
 # Per-repo override for reqstool-java-gradle-plugin.
 #
 # The FULL required-context list lives here, not split with suborgs/all.yml.

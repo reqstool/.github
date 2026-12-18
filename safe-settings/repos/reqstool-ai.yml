@@ -1,3 +1,6 @@
+repository:
+  description: "reqstool AI plugins: skills and commands for AI coding assistants to manage requirements traceability."
+
 # Per-repo override for reqstool-ai.
 #
 # The FULL required-context list lives here, not split with suborgs/all.yml.

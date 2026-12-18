@@ -1,3 +1,6 @@
+repository:
+  description: "reqstool regression: requirements dataset for regression testing reqstool."
+
 # Per-repo override for reqstool-regression.
 #
 # The FULL required-context list lives here, not split with suborgs/all.yml.
