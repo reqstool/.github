@@ -29,13 +29,16 @@ filter_unconventional = true
 commit_parsers = [
   # Scope first, before the type rules below: `fix(ci):` is a fix *to CI*, not a
   # fix users can observe, and matching on `^fix` alone would file it under Bug
-  # Fixes. Only the `ci`/`build` *types* were skipped before, so a CI change
-  # typed `fix(ci)` or `refactor(ci)` was advertised as a user-facing change --
-  # four of them in reqstool-python-decorators' first generated changelog.
+  # Fixes. Skipping only the `ci`/`build` *types* is not enough: a CI change
+  # typed `fix(ci)` or `refactor(ci)` would be advertised as a user-facing
+  # change, which is how this rule came to exist.
   { message = "^[a-z]+\\(ci\\)", skip = true },
   { message = "^[a-z]+\\(build\\)", skip = true },
 
   { message = "^security", group = "<!-- 0 -->Security" },
+  # Renovate's titles, whatever type it gave them (`fix(npm)`, `chore(...)`):
+  # matched on the title, so `chore(): lock file maintenance` is caught.
+  { message = "^(fix|chore)(\\([^)]*\\))?: (update .+ (to|monorepo)|update dependenc|pin |lock file maintenance)", group = "<!-- 9 -->Dependencies" },
   { message = "^feat", group = "<!-- 1 -->Features" },
   { message = "^fix", group = "<!-- 2 -->Bug Fixes" },
   { message = "^perf", group = "<!-- 3 -->Performance" },
