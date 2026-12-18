@@ -11,7 +11,7 @@ Documentation: <https://reqstool.github.io>
 Reqstool links requirements to the code that implements them, the verification cases that cover them and the test results that prove them. It provides:
 
 - Requirements management and traceability
-- Annotations and plugins for Python, Java and TypeScript
+- Annotations for Python, Java and TypeScript, plugins for Python and Java
 - IDE integration (VS Code, LSP) and an MCP server for AI agents
 - Status, report and export commands for CI pipelines
 
