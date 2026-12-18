@@ -1,5 +1,8 @@
 name: Build Docs
 
+# Call from pull_request only, never pull_request_target or workflow_run. With
+# those triggers the checked-out ref runs with write access and secrets.
+
 on:
   workflow_call:
     inputs:
