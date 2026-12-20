@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/reqstool/reqstool.github.io/main/brand/reqstool-lockup-dark.svg">
+    <img alt="reqstool" src="https://raw.githubusercontent.com/reqstool/reqstool.github.io/main/brand/reqstool-lockup-light.svg" height="72">
+  </picture>
+</p>
+
 # Reqstool
 
 **Prove every requirement is built and tested.**
