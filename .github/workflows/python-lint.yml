@@ -32,6 +32,8 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: $/.github/actions/check-workflow-refs
+
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ inputs.python-version }}
