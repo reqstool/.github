@@ -1,0 +1,11 @@
+name: Check reusable workflow references
+description: Fail if a workflow in the checkout calls a reusable workflow that does not exist at the ref it pins.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        "$GITHUB_ACTION_PATH/check-workflow-refs.sh" "$GITHUB_WORKSPACE/.github/workflows"

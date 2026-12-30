@@ -169,6 +169,27 @@ expect 1 "an unknown format is rejected"                -- "$NP" 0.5.0 rc npm
 cd "$ROOT" || exit 1
 
 # --------------------------------------------------------------------------
+# check-workflow-refs.sh
+# --------------------------------------------------------------------------
+CW="$ACTIONS/check-workflow-refs/check-workflow-refs.sh"
+CWT="$(mktemp -d)"
+mkdir -p "$CWT/bin" "$CWT/ok" "$CWT/gone" "$CWT/local"
+# Stands in for the API: any path containing "missing" is a 404.
+cat > "$CWT/bin/gh" <<'STUB'
+#!/usr/bin/env bash
+case "$2" in *missing*) echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;; esac
+STUB
+chmod +x "$CWT/bin/gh"
+printf '    uses: o/r/.github/workflows/there.yml@abc # 1.0.0\n' > "$CWT/ok/a.yml"
+printf '    uses: "o/r/.github/workflows/missing.yml@abc"\n' > "$CWT/gone/a.yml"
+printf '    uses: ./.github/workflows/missing.yml\n#   uses: o/r/.github/workflows/missing.yml@abc\n' > "$CWT/local/a.yml"
+
+expect 0 "an existing reusable workflow passes"  -- env PATH="$CWT/bin:$PATH" "$CW" "$CWT/ok"
+expect 1 "a removed reusable workflow fails"     -- env PATH="$CWT/bin:$PATH" "$CW" "$CWT/gone"
+expect 0 "local and commented refs are ignored"  -- env PATH="$CWT/bin:$PATH" "$CW" "$CWT/local"
+rm -rf "$CWT"
+
+# --------------------------------------------------------------------------
 echo ""
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
