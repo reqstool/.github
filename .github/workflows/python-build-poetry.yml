@@ -1,5 +1,8 @@
 name: Build (Python / Poetry)
 
+# Never call from pull_request_target or workflow_run: the checked-out ref would
+# run with write access and secrets. The first step of each job enforces it.
+
 on:
   workflow_call:
     inputs:
@@ -66,6 +69,8 @@ jobs:
       run:
         working-directory: ${{ inputs.working-directory }}
     steps:
+      - uses: $/.github/actions/require-pull-request-trigger
+
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
@@ -101,6 +106,8 @@ jobs:
       run:
         working-directory: ${{ inputs.working-directory }}
     steps:
+      - uses: $/.github/actions/require-pull-request-trigger
+
       # Full history and tags: poetry-dynamic-versioning derives the version from
       # git state, so a shallow clone would build the wrong number rather than fail.
       - uses: actions/checkout@v7.0.1
